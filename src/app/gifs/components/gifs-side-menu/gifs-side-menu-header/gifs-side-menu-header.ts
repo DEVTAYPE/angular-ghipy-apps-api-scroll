@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'app-dashboard-page',
+  selector: 'gifs-side-menu-header',
   imports: [],
-  templateUrl: './dashboard-page.html',
+  templateUrl: './gifs-side-menu-header.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class DashboardPage {}
+export class GifsSideMenuHeader {}
