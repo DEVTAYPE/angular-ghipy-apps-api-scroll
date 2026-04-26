@@ -1,9 +1,14 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { environment } from '@environments/environment';
 import { map, tap } from 'rxjs';
 import { IGif } from '../interfaces/giphy.interface';
 import { GifMapper } from '../mapper/gif.mapper';
+
+const loadFromLocalStorage = (): Record<string, IGif[]> => {
+  const gifs = localStorage.getItem('gifs');
+  return JSON.parse(gifs ?? '{}') ?? {};
+};
 
 @Injectable({
   providedIn: 'root',
@@ -14,8 +19,12 @@ export class GifService {
   trendingGifsLoading = signal<boolean>(true);
   trendingGifs = signal<IGif[]>([]);
 
-  searchHistory = signal<Record<string, IGif[]>>({});
+  searchHistory = signal<Record<string, IGif[]>>(loadFromLocalStorage());
   searchHistoryKeys = computed<string[]>(() => Object.keys(this.searchHistory()));
+
+  saveToLocalStorage = effect(() => {
+    localStorage.setItem('gifs', JSON.stringify(this.searchHistory()));
+  });
 
   constructor() {
     this.loadTrendingGifs();
@@ -55,5 +64,9 @@ export class GifService {
           }));
         }),
       );
+  }
+
+  getHistoryGifs(query: string): IGif[] {
+    return this.searchHistory()[query] ?? [];
   }
 }
