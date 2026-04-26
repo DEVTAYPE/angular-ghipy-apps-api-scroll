@@ -1,5 +1,5 @@
 <div class="grid grid-cols-2 md:grid-cols-3 gap-4 py-5">
-  @for (gif of gifs(); track $index) {
-    <gif-list-item [src]="gif" />
+  @for (gif of gifs(); track gif.id) {
+    <gif-list-item [src]="gif.url" />
   }
 </div>
