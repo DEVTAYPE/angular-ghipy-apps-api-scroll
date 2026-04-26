@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { GifService } from '../../../services/gifs.service';
 
 interface IMenuOptions {
   icon: string;
@@ -15,6 +16,8 @@ interface IMenuOptions {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GifsSideMenuOptions {
+  gifService = inject(GifService);
+
   menuOptions: IMenuOptions[] = [
     {
       icon: 'fa-solid fa-chart-line',

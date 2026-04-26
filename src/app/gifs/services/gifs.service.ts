@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { environment } from '@environments/environment';
-import { map } from 'rxjs';
+import { map, tap } from 'rxjs';
 import { IGif } from '../interfaces/giphy.interface';
 import { GifMapper } from '../mapper/gif.mapper';
 
@@ -13,6 +13,9 @@ export class GifService {
 
   trendingGifsLoading = signal<boolean>(true);
   trendingGifs = signal<IGif[]>([]);
+
+  searchHistory = signal<Record<string, IGif[]>>({});
+  searchHistoryKeys = computed<string[]>(() => Object.keys(this.searchHistory()));
 
   constructor() {
     this.loadTrendingGifs();
@@ -43,6 +46,14 @@ export class GifService {
           },
         },
       )
-      .pipe(map((resp: any) => GifMapper.mapGiphyItemsToGifArray(resp.data)));
+      .pipe(
+        map((resp: any) => GifMapper.mapGiphyItemsToGifArray(resp.data)),
+        tap((items) => {
+          this.searchHistory.update((history) => ({
+            ...history,
+            [query.toLowerCase()]: items,
+          }));
+        }),
+      );
   }
 }
