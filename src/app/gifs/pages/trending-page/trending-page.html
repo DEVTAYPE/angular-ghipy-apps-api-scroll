@@ -1,1 +1,17 @@
-<gif-list [gifs]="gifService.trendingGifs()" />
+<!-- <gif-list [gifs]="gifService.trendingGifs()" /> -->
+
+<div
+  class="h-screen overflow-y-auto grid grid-cols-2 md:grid-cols-4 gap-4"
+  (scroll)="onScroll($event)"
+  #groupDiv
+>
+  @for (item of gifService.trendingGifGroup(); track $index) {
+    <div class="grid gap-4">
+      @for (gif of item; track gif.id) {
+        <div>
+          <img class="h-auto max-w-full rounded-base" [src]="gif.url" alt="" />
+        </div>
+      }
+    </div>
+  }
+</div>

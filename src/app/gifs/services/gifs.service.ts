@@ -16,8 +16,19 @@ const loadFromLocalStorage = (): Record<string, IGif[]> => {
 export class GifService {
   private http = inject(HttpClient);
 
-  trendingGifsLoading = signal<boolean>(true);
+  trendingGifsLoading = signal<boolean>(false);
   trendingGifs = signal<IGif[]>([]);
+  private trendingPage = signal<number>(0);
+
+  trendingGifGroup = computed<IGif[][]>(() => {
+    const groups: IGif[][] = [];
+
+    for (let i = 0; i < this.trendingGifs().length; i += 3) {
+      groups.push(this.trendingGifs().slice(i, i + 3));
+    }
+
+    return groups;
+  });
 
   searchHistory = signal<Record<string, IGif[]>>(loadFromLocalStorage());
   searchHistoryKeys = computed<string[]>(() => Object.keys(this.searchHistory()));
@@ -31,15 +42,21 @@ export class GifService {
   }
 
   loadTrendingGifs() {
+    if (this.trendingGifsLoading()) return;
+    this.trendingGifsLoading.set(true);
+
     this.http
       .get(`${environment.giphyUrl}/stickers/trending?api_key=${environment.giphyApiKey}`, {
         params: {
           limit: 20,
+          offset: this.trendingPage() * 20,
         },
       })
       .subscribe((data: any) => {
         const gifs = GifMapper.mapGiphyItemsToGifArray(data.data);
-        this.trendingGifs.set(gifs);
+        this.trendingGifs.update((currentGifs) => [...currentGifs, ...gifs]);
+        const newPosition = this.trendingPage() + 1;
+        this.trendingPage.set(newPosition);
         this.trendingGifsLoading.set(false);
       });
   }
